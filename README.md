@@ -1,0 +1,93 @@
+> 源代码与问题反馈 / Source & Issues: [LuZe0y/FucSuperX](https://github.com/LuZe0y/FucSuperX)
+
+# FucSuperX
+
+[![Build](https://github.com/LuZe0y/FucSuperX/actions/workflows/build.yml/badge.svg)](https://github.com/LuZe0y/FucSuperX/actions/workflows/build.yml)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://github.com/LuZe0y/FucSuperX/blob/main/LICENSE)
+
+OriginOS 7 的 LSPosed 模块，用于自定义原子岛、系统液态玻璃、通知中心和状态栏。
+
+> [!WARNING]
+> 只适配 OriginOS 7。在其他系统或版本上大概率无效，甚至可能导致系统界面异常。
+
+## 功能
+
+- **原子岛**：液态玻璃材质、去黑底、亮背景自动反相、开放实况通知白名单、普通通知上岛
+- **系统液态玻璃**：调节控制中心、通知中心与通知的玻璃材质和背景模糊，关闭下拉背景缩放
+- **通知中心**：居中大号时钟、自定义时钟字体、横屏分栏、替换背景和上滑顶部模糊
+- **状态栏**：右侧显示网速、电池温度和电量信号圆环，可选把时间移到右侧及底部玻璃胶囊
+- **系统升级**：可选屏蔽系统更新检查与红点提醒（默认关闭）
+- **设置与抄作业**：在系统「设置」首页顶部加入入口，支持中英切换、一键重启 SystemUI，以及通过分享码导入导出参数
+
+## 要求与安装
+
+需要 OriginOS 7，已 root 并安装支持 libxposed API 101+ 的 LSPosed。
+
+1. 从 [Releases](https://github.com/LuZe0y/FucSuperX/releases) 下载 `FucSuperX-版本号.apk` 并安装（开发版在 [Actions](https://github.com/LuZe0y/FucSuperX/actions) 构建产物里）
+2. 在 LSPosed 中启用模块，勾选作用域：
+   - `com.android.systemui`（系统界面）
+   - `com.vivo.systemuiplugin`
+   - `com.android.settings`（设置）
+   - `system`（系统框架，仅开放实况通知白名单需要）
+   - `com.bbk.updater`（系统升级，仅屏蔽系统更新需要）
+3. 重启或软重启手机，从系统「设置」顶部入口或 LSPosed 模块设置打开配置
+
+> [!NOTE]
+> 为进驻 LSPosed 官方仓库，模块包名已改为 `io.github.luze0y.fucsuperx`。旧版（`io.luze0y.islandglass`）用户安装新版后请卸载旧版，卸载前可用「抄作业」导出参数。
+
+## 从源码构建
+
+不使用 Gradle，`build.sh` 直接调用 R8、javac、d8、aapt2、zipalign 和 apksigner。
+
+环境要求：JDK 17+、Android SDK（`build-tools;35.0.0`、`platforms;android-35`）、Python 3。
+
+```bash
+export ANDROID_HOME=~/android-sdk
+./build.sh          # 输出 build/FucSuperX.apk
+```
+
+签名可通过环境变量指定：`KEYSTORE_PATH`（默认 `keystore.jks`，不存在时自动生成）、`KEYSTORE_PASSWORD`（默认 `android`）、`KEY_ALIAS`（默认 `land`）、`KEY_PASSWORD`（默认同 `KEYSTORE_PASSWORD`）。自编译签名与正式版不同，覆盖安装前需先卸载。
+
+## CI
+
+[`.github/workflows/build.yml`](https://github.com/LuZe0y/FucSuperX/blob/main/.github/workflows/build.yml) 会在推送 `main` 或提交 PR 时构建测试包；推送 `v*` 标签时自动创建 Release 并同步到 LSPosed 官方仓库（`Xposed-Modules-Repo/io.github.luze0y.fucsuperx`），也支持在 Actions 手动触发补同步。
+
+仓库 Actions Secrets：
+
+| Secret | 用途 |
+| --- | --- |
+| `SIGNING_KEYSTORE_BASE64` | base64 编码后的签名 keystore |
+| `KEYSTORE_PASSWORD` | keystore 密码 |
+| `KEY_ALIAS` | 密钥别名 |
+| `KEY_PASSWORD` | 密钥密码 |
+| `LSP_REPO_TOKEN` | 同步到 LSPosed 官方仓库的 PAT（未配置时跳过） |
+
+未配置签名 Secrets 时会用临时密钥签名。
+
+## 目录结构
+
+```
+src/        模块源码
+stubs/      隐藏 API 编译期桩（不打进 APK）
+res/        资源文件
+xposed/     META-INF/xposed 配置
+libs/       libxposed 与 DexKit 依赖
+tools/      设备端调试脚本
+docs/       架构说明
+```
+
+架构说明见 [docs/ARCHITECTURE.md](https://github.com/LuZe0y/FucSuperX/blob/main/docs/ARCHITECTURE.md)。
+
+## 致谢
+
+- [LSPosed](https://github.com/LSPosed/LSPosed)
+- [libxposed](https://github.com/libxposed)
+- [DexKit](https://github.com/LuckyPray/DexKit)
+
+## 免责声明
+
+本模块会修改系统界面进程，使用风险自负。因使用本模块造成的任何问题，作者不承担责任。
+
+## 许可证
+
+基于 [GPL-3.0](https://github.com/LuZe0y/FucSuperX/blob/main/LICENSE) 开源。`libs/` 下的 libxposed 库遵循其各自的 Apache-2.0 许可证。
